@@ -1,0 +1,11 @@
+{
+  "title": "Undopocalypse",
+  "description": "An AI-powered incident recovery platform for software teams to investigate failures, verify fixes, reconstruct damaged data, and safely restore operations.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
