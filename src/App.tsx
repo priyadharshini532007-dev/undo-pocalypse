@@ -5,6 +5,7 @@ import { ApprovalModal, type ApprovalKind } from './components/ApprovalModal';
 import { Badge, Icon, button } from './components/ui';
 import type { PageProps } from './pages/types';
 import { Overview } from './pages/Overview';
+import { LiveRun } from './pages/LiveRun';
 import { Incidents } from './pages/Incidents';
 import { Investigation } from './pages/Investigation';
 import { FixVerification } from './pages/FixVerification';
@@ -14,7 +15,7 @@ import { Security } from './pages/Security';
 import { AuditHistory } from './pages/AuditHistory';
 
 const views: Record<Page, (p: PageProps) => React.ReactNode> = {
-  Overview, Incidents, Investigation, 'Fix Verification': FixVerification,
+  Overview, 'Live Run': LiveRun, Incidents, Investigation, 'Fix Verification': FixVerification,
   'Data Reconstruction': DataReconstruction, 'Recovery Planner': RecoveryPlanner, Security, 'Audit History': AuditHistory,
 };
 
@@ -114,14 +115,14 @@ function App() {
                 <p className="mt-2 text-sm leading-6 text-[#6c5e78]">{descriptions[page]}</p>
               </div>
               <div className="flex items-center gap-2">
-                {page === 'Overview'
+                {page === 'Live Run' ? null : page === 'Overview'
                   ? <button className={button} onClick={demo.refreshSnapshot}><Icon name="recover" />Refresh snapshot</button>
                   : <Badge tone={demo.approved ? 'green' : 'orange'}>{demo.approved ? 'INC-024 · Recovered (simulated)' : 'INC-024 · Active incident'}</Badge>}
               </div>
             </div>
           </div>
 
-          <ol className="mb-8 flex gap-1.5 overflow-x-auto pb-1 text-xs" aria-label="Recovery lifecycle progress">
+          <ol className="mb-8 flex gap-1.5 overflow-x-auto pb-1 text-xs" aria-label="Recovery lifecycle progress" style={page === 'Live Run' ? { display: 'none' } : undefined}>
             {stages.map((s, i) => (
               <li key={s} className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 ${stageDone[i] ? 'border-[#bfe4d8] bg-[#e0f3eb] text-[#24674f]' : 'border-[#d8cbf5] bg-[#f3eefc] text-[#63508d]'}`}>
                 <span className="font-mono">{String(i + 1).padStart(2, '0')}</span>{s}{stageDone[i] && <Icon name="check" size={12} />}

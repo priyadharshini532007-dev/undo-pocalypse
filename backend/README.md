@@ -28,15 +28,18 @@ Set `OPERATOR_TOKEN` (16+ characters), then:
 
     uvicorn app.api:create_app --factory
 
-`docker compose up --build` runs the same API on PostgreSQL.
+`docker compose up --build` runs the same API on PostgreSQL. CI runs the tests on SQLite
+and PostgreSQL and runs one recovery against the Docker setup.
+
+Front end: `pnpm install`, `pnpm dev`, then open **Live Run** and paste the operator token.
 
 ## Limitations
 
 - The failing system is a simulator with one injected bug. It is not connected to a real service.
-- Automated tests run on SQLite. PostgreSQL and Docker configuration have not been run yet.
+- The failure, data and timings are synthetic.
 - The patch sandbox is process isolation plus a syntax allow-list, not an OS security boundary.
 - The breaker is in-process, and pausing a real consumer is not implemented.
-- Run state lives in memory, so a restart drops pending approvals.
+- The circuit breaker state is not saved across restarts (pending approvals are).
 - One shared operator token; there are no per-user identities or roles.
 - The ledger is tamper-evident only. Catching a full rewrite needs the head hash stored elsewhere.
-- The React front end is still a standalone demo and does not call this API.
+- In the front end only the "Live Run" page calls this API. The other pages are a scripted demo.

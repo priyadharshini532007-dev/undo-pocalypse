@@ -1,0 +1,40 @@
+name: app
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npx --yes pnpm@10.34.3 install --frozen-lockfile
+      - run: npx --yes pnpm@10.34.3 exec tsc --noEmit
+      - run: npx --yes pnpm@10.34.3 build
+  docker:
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: ci-only
+      OPERATOR_TOKEN: ci-only-operator-token
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build
+      - name: Run one recovery end to end
+        run: |
+          auth="Authorization: Bearer $OPERATOR_TOKEN"
+          url=http://127.0.0.1:8000
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors -H "$auth" $url/audit > /dev/null
+          run=$(curl -fsS -X POST -H "$auth" $url/incidents)
+          id=$(echo "$run" | jq -r .run_id)
+          hash=$(echo "$run" | jq -r .plan_hash)
+          docker compose restart api
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors -H "$auth" $url/audit > /dev/null
+          curl -fsS -X POST -H "$auth" -H 'Content-Type: application/json' \
+            -d "{\"plan_hash\":\"$hash\"}" $url/incidents/$id/approve | jq -e '.status == "recovered"'
+      - if: failure()
+        run: docker compose logs

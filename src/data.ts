@@ -1,5 +1,6 @@
 export type Page =
   | 'Overview'
+  | 'Live Run'
   | 'Incidents'
   | 'Investigation'
   | 'Fix Verification'
@@ -15,6 +16,7 @@ export type IconName =
 
 export const nav: { title: Page; icon: IconName }[] = [
   { title: 'Overview', icon: 'grid' },
+  { title: 'Live Run', icon: 'play' },
   { title: 'Incidents', icon: 'alert' },
   { title: 'Investigation', icon: 'search' },
   { title: 'Fix Verification', icon: 'code' },
@@ -25,6 +27,7 @@ export const nav: { title: Page; icon: IconName }[] = [
 ];
 
 export const descriptions: Record<Page, string> = {
+  'Live Run': 'Runs the real backend pipeline against a simulated failure.',
   Overview: 'A clear picture of what happened. A safe path to what’s next.',
   Incidents: 'Detect failures. Understand their reach. Coordinate the response.',
   Investigation: 'Follow the evidence from the first event to the missing record.',
@@ -36,6 +39,7 @@ export const descriptions: Record<Page, string> = {
 };
 
 export const pageMoods: Record<Page, { paper: string; accent: string; label: string; mark: string; tint: string }> = {
+  'Live Run': { paper: '#e4edf7', accent: '#365c94', label: 'REAL BACKEND', mark: '00', tint: '#d1e2f5' },
   Overview: { paper: '#eee5f8', accent: '#6941ba', label: 'THE COMMAND CENTRE', mark: '01', tint: '#e5d8f7' },
   Incidents: { paper: '#f7e6db', accent: '#a9492c', label: 'KNOW WHAT BROKE', mark: '02', tint: '#f6d4bf' },
   Investigation: { paper: '#e4edf7', accent: '#365c94', label: 'FOLLOW THE EVIDENCE', mark: '03', tint: '#d1e2f5' },

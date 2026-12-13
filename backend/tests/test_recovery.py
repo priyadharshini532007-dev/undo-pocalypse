@@ -178,3 +178,25 @@ def test_api_requires_token_and_recovers_end_to_end(tmp_path):
 def test_api_refuses_weak_token():
     with pytest.raises(RuntimeError):
         create_app("sqlite://", "short")
+
+
+def test_pending_approval_survives_restart(tmp_path):
+    url, auth = f"sqlite:///{tmp_path / 'r.db'}", {"Authorization": f"Bearer {TOKEN}"}
+    started = TestClient(create_app(url, TOKEN)).post("/incidents", headers=auth).json()
+    restarted = TestClient(create_app(url, TOKEN))
+    done = restarted.post(f"/incidents/{started['run_id']}/approve", headers=auth,
+                          json={"plan_hash": started["plan_hash"]})
+    assert (done.json()["status"], done.json()["inserted"]) == ("recovered", 35)
+    assert restarted.get("/incidents/nope", headers=auth).status_code == 404
+
+
+def test_reset_reinjects_the_bug_and_keeps_the_ledger(tmp_path):
+    client = TestClient(create_app(f"sqlite:///{tmp_path / 'z.db'}", TOKEN))
+    auth = {"Authorization": f"Bearer {TOKEN}"}
+    first = client.post("/incidents", headers=auth).json()
+    client.post(f"/incidents/{first['run_id']}/approve", headers=auth,
+                json={"plan_hash": first["plan_hash"]})
+    assert client.post("/demo/reset", headers=auth).status_code == 200
+    assert client.post("/incidents", headers=auth).json()["missing"] == 35
+    audit = client.get("/audit", headers=auth).json()
+    assert audit["valid"] and any(e["action"] == "recovery.executed" for e in audit["entries"])
